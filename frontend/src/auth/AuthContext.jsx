@@ -34,13 +34,20 @@ export function AuthProvider({ children }) {
     return userResponse.data;
   };
 
+  const refreshUser = async () => {
+    const response = await apiClient.get("/auth/me");
+    setUser(response.data);
+    localStorage.setItem("current_user", JSON.stringify(response.data));
+    return response.data;
+  };
+
   const logout = () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("current_user");
     setUser(null);
   };
 
-  return <AuthContext.Provider value={{ user, loading, login, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, login, logout, refreshUser }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

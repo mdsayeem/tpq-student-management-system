@@ -53,6 +53,12 @@ def require_roles(
             get_current_user
         )
     ) -> User:
+        if current_user.must_change_password:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Password change is required"
+            )
+
         current_role = (
             current_user.role
             .strip()
@@ -82,6 +88,12 @@ def require_admin(
     Allow access only to administrators.
     """
 
+    if current_user.must_change_password:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Password change is required"
+        )
+
     if current_user.role.strip().lower() != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -100,6 +112,12 @@ def require_teacher(
     Allow access only to teachers.
     """
 
+    if current_user.must_change_password:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Password change is required"
+        )
+
     if current_user.role.strip().lower() != "teacher":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -117,6 +135,12 @@ def require_parent(
     """
     Allow access only to parents.
     """
+
+    if current_user.must_change_password:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Password change is required"
+        )
 
     if current_user.role.strip().lower() != "parent":
         raise HTTPException(

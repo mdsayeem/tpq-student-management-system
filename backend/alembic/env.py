@@ -1,10 +1,10 @@
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
 
 from app.database.database import Base
+from app.database.database import DATABASE_URL
+from app.database.database import engine
 
 from app.models.attendance import Attendance
 from app.models.iqra_progress import IqraProgress
@@ -27,25 +27,30 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 
+def is_sqlite_database() -> bool:
+    """
+    Return True when the configured database
+    is SQLite.
+    """
+
+    return DATABASE_URL.startswith("sqlite")
+
+
 def run_migrations_offline() -> None:
     """
     Run migrations without opening a database
     connection.
     """
 
-    database_url = config.get_main_option(
-        "sqlalchemy.url"
-    )
-
     context.configure(
-        url=database_url,
+        url=DATABASE_URL,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={
             "paramstyle": "named"
         },
         compare_type=True,
-        render_as_batch=True
+        render_as_batch=is_sqlite_database()
     )
 
     with context.begin_transaction():
@@ -54,24 +59,18 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """
-    Run migrations using a database connection.
+    Run migrations using the application's
+    SQLAlchemy engine.
     """
 
-    connectable = engine_from_config(
-        config.get_section(
-            config.config_ini_section,
-            {}
-        ),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool
-    )
-
-    with connectable.connect() as connection:
+    with engine.connect() as connection:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
             compare_type=True,
-            render_as_batch=True
+            render_as_batch=(
+                connection.dialect.name == "sqlite"
+            )
         )
 
         with context.begin_transaction():
