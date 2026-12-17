@@ -1,3 +1,4 @@
+from app.models.account_request import RegistrationRequest, PasswordResetToken
 from logging.config import fileConfig
 
 from alembic import context

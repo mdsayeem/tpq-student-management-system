@@ -19,6 +19,13 @@ from app.schemas.student import StudentStatusUpdate
 from app.schemas.student import StudentUpdate
 
 
+def validate_photo(photo_data: str | None) -> str | None:
+    if not photo_data:
+        return None
+    if not photo_data.startswith(("data:image/jpeg;base64,", "data:image/png;base64,", "data:image/webp;base64,")) or len(photo_data) > 750000:
+        raise HTTPException(status_code=400, detail="Invalid or oversized photo")
+    return photo_data
+
 router = APIRouter(
     prefix="/students",
     tags=["Students"]
@@ -264,6 +271,7 @@ def create_student(
     )
 
     new_student = Student(
+        photo_data=validate_photo(student_data.photo_data),
         student_code=normalized_student_code,
         full_name=student_data.full_name.strip(),
         gender=normalized_gender,
@@ -539,6 +547,8 @@ def update_student(
             db
         )
 
+    if "photo_data" in update_data:
+        update_data["photo_data"] = validate_photo(update_data["photo_data"])
     for field_name, field_value in update_data.items():
         setattr(
             student,

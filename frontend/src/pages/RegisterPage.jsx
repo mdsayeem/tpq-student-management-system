@@ -1,0 +1,9 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import apiClient,{getApiError} from "../api/client";
+export default function RegisterPage(){
+ const [form,setForm]=useState({name:"",email:"",role:"parent",password:"",confirm_password:""});const [busy,setBusy]=useState(false),[error,setError]=useState(""),[done,setDone]=useState("");
+ const change=e=>setForm(v=>({...v,[e.target.name]:e.target.value}));
+ const submit=async e=>{e.preventDefault();setBusy(true);setError("");setDone("");try{const r=await apiClient.post("/auth/register",form);setDone(r.data.message)}catch(err){setError(getApiError(err,"Pendaftaran gagal."))}finally{setBusy(false)}};
+ return <main className="auth-lite"><section className="auth-lite-card"><h1>Daftar Akun TPQ</h1><p>Permohonan akun harus disetujui administrator. Wali santri tidak dapat menghubungkan anak sendiri.</p><form className="management-form" onSubmit={submit}><label>Nama lengkap<input name="name" value={form.name} onChange={change} minLength="2" required/></label><label>Email<input name="email" type="email" value={form.email} onChange={change} required/></label><label>Daftar sebagai<select name="role" value={form.role} onChange={change}><option value="parent">Wali santri</option><option value="teacher">Ustadz/Ustadzah</option></select></label><label>Kata sandi<input name="password" type="password" value={form.password} onChange={change} minLength="8" maxLength="72" required/></label><label>Konfirmasi kata sandi<input name="confirm_password" type="password" value={form.confirm_password} onChange={change} minLength="8" required/></label>{error&&<p className="form-message form-error" role="alert">{error}</p>}{done&&<p className="form-message form-success" role="status">{done}</p>}<button className="primary-button" disabled={busy}>{busy?"Mengirim...":"Kirim Permohonan"}</button></form><Link className="back-home-link" to="/login">Kembali ke Login</Link></section></main>
+}

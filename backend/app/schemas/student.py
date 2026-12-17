@@ -8,6 +8,7 @@ from pydantic import Field
 
 
 class StudentCreate(BaseModel):
+    photo_data: Optional[str] = Field(default=None, max_length=750000)
     student_code: str = Field(
         min_length=2,
         max_length=50
@@ -46,6 +47,7 @@ class StudentCreate(BaseModel):
 
 
 class StudentUpdate(BaseModel):
+    photo_data: Optional[str] = Field(default=None, max_length=750000)
     student_code: Optional[str] = Field(
         default=None,
         min_length=2,
@@ -90,6 +92,7 @@ class StudentStatusUpdate(BaseModel):
 
 
 class StudentResponse(BaseModel):
+    photo_data: Optional[str] = None
     id: int
     student_code: str
     full_name: str

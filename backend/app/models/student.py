@@ -7,6 +7,7 @@ from sqlalchemy import DateTime
 from sqlalchemy import ForeignKey
 from sqlalchemy import Integer
 from sqlalchemy import String
+from sqlalchemy import Text
 
 from app.database.database import Base
 
@@ -65,6 +66,7 @@ class Student(Base):
         default="active"
     )
 
+    photo_data = Column(Text, nullable=True)
     created_at = Column(
         DateTime,
         nullable=False,

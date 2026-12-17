@@ -19,7 +19,7 @@ def authenticate_user(email: str, password: str, db: Session) -> User:
     return user
 
 def generate_token_response(user: User) -> TokenResponse:
-    token = create_access_token(subject=str(user.id), additional_claims={"role":user.role})
+    token = create_access_token(subject=str(user.id), additional_claims={"role":user.role,"pwd":__import__("hashlib").sha256(user.password.encode()).hexdigest()[:16]})
     return TokenResponse(access_token=token, token_type="bearer", expires_in=ACCESS_TOKEN_EXPIRE_MINUTES * 60)
 
 @router.post("/login", response_model=TokenResponse)

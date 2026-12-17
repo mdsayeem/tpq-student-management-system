@@ -1,3 +1,4 @@
+from app.api.routes.account_access import router as account_access_router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -46,6 +47,7 @@ app.add_middleware(
 
 
 app.include_router(auth_router)
+app.include_router(account_access_router)
 app.include_router(user_router)
 app.include_router(student_router)
 app.include_router(attendance_router)

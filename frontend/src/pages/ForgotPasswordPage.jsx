@@ -1,0 +1,6 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import apiClient,{getApiError} from "../api/client";
+export default function ForgotPasswordPage(){const [email,setEmail]=useState(""),[error,setError]=useState(""),[done,setDone]=useState(""),[busy,setBusy]=useState(false);
+ const submit=async e=>{e.preventDefault();setBusy(true);setError("");setDone("");try{const r=await apiClient.post("/auth/forgot-password",{email});setDone(r.data.message)}catch(err){setError(getApiError(err,"Layanan belum tersedia."))}finally{setBusy(false)}};
+ return <main className="auth-lite"><section className="auth-lite-card"><h1>Lupa Kata Sandi?</h1><p>Masukkan email yang terdaftar. Jika akun ditemukan dan layanan email sudah diatur, tautan reset akan dikirim.</p><form className="management-form" onSubmit={submit}><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></label>{error&&<p className="form-message form-error" role="alert">{error}</p>}{done&&<p className="form-message form-success" role="status">{done}</p>}<button className="primary-button" disabled={busy}>{busy?"Mengirim...":"Kirim Tautan Reset"}</button></form><Link className="back-home-link" to="/login">Kembali ke Login</Link></section></main>}
