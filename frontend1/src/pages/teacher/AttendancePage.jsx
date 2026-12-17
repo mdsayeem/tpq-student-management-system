@@ -1,0 +1,3 @@
+import RecordPage from "../../components/RecordPage";
+const today = new Date().toISOString().slice(0, 10);
+export default function AttendancePage() { return <RecordPage eyebrow="Teaching" title="Attendance" description="Record daily attendance for assigned students." endpoint="/attendance" recordLabel="Attendance" initialForm={{ student_id:"", attendance_date:today, status:"present", remarks:"" }} fields={[{name:"attendance_date",label:"Date",type:"date"},{name:"status",label:"Status",type:"select",options:["present","absent","late","excused"]},{name:"remarks",label:"Remarks",type:"textarea",required:false,maxLength:255}]} columns={[{key:"attendance_date",label:"Date"},{key:"status",label:"Status"},{key:"remarks",label:"Remarks"}]}/>; }
